@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>USIM — Integrated ESG–Maqasid al-Shariah Executive Dashboard</title>
+<style>
+  :root {
+    --usim-navy: #0b2239;
+    --usim-teal: #0d6e6e;
+    --usim-emerald: #137a56;
+    --usim-gold: #c59b27;
+    --usim-gold-light: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #dbe3ec;
+    --text: #162436;
+    --muted: #556677;
+    --env: #15803d;
+    --soc: #0369a1;
+    --gov: #6d28d9;
+    --danger: #b91c1c;
+    --warn: #b45309;
+    --sidebar-w: 278px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* LEFT VERTICAL SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #08192b 0%, #0d2844 52%, #0c4d52 100%);
+    color: #fff;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px;
+    z-index: 100;
+    box-shadow: 4px 0 22px rgba(8, 25, 43, 0.2);
+    overflow-y: auto;
+  }
+  .usim-logo-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--usim-gold);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+    margin-bottom: 16px;
+  }
+  .usim-logo-card img {
+    width: 100%;
+    max-width: 210px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .usim-logo-sub {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid #e2e8f0;
+    width: 100%;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--usim-navy);
+    text-transform: uppercase;
+  }
+  .nav-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #94a3b8;
+    margin: 4px 8px 8px;
+    font-weight: 700;
+  }
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 13px;
+    margin-bottom: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    color: #e2e8f0;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; transform: translateX(2px); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(197,155,39,0.28), rgba(13,110,110,0.42));
+    border-color: rgba(250,204,21,0.75);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  }
+  .nav-btn .badge-pill {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.16);
+    color: #f8fafc;
+  }
+  .sidebar-card {
+    margin-top: auto;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 11px;
+    padding: 12px;
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .sidebar-card strong { color: #facc15; display: block; margin-bottom: 4px; font-size: 11.5px; }
+  .mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .mode-btn {
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.25);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--usim-gold); color: #0b2239; border-color: var(--usim-gold); }
+
+  /* MAIN AREA */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 20px 24px 40px;
+    max-width: calc(100vw - var(--sidebar-w));
+  }
+
+  /* TOP INSTITUTIONAL HEADER */
+  .hero-banner {
+    background: linear-gradient(125deg, #0b2239 0%, #0d5761 56%, #137a56 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 22px rgba(11,34,57,0.14);
+    border-bottom: 3px solid var(--usim-gold);
+  }
+  .hero-left { display: flex; align-items: center; gap: 16px; }
+  .hero-logo-pill {
+    background: #fff;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--usim-gold);
+    flex-shrink: 0;
+  }
+  .hero-logo-pill img { height: 46px; width: auto; display: block; }
+  .hero-text h2 { font-size: 18.5px; font-weight: 800; margin-bottom: 4px; letter-spacing: 0.1px; }
+  .hero-text p { font-size: 12px; color: #dbeafe; max-width: 650px; line-height: 1.45; }
+  .hero-meta-badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .meta-chip {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.24);
+    padding: 6px 11px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+
+  /* SLICERS BAR */
+  .slicer-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    box-shadow: 0 2px 8px rgba(15,41,66,0.04);
+  }
+  .slicer-group label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .slicer-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12.5px;
+    background: #f8fafc;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .btn-reset {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--usim-teal);
+    background: #effaf9;
+    color: var(--usim-teal);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    height: 35px;
+    transition: all 0.15s ease;
+  }
+  .btn-reset:hover { background: var(--usim-teal); color: #fff; }
+
+  /* VIEW SECTIONS */
+  .view-section { display: none; }
+  .view-section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* VISUAL SHOWCASE SCORE CARDS (INTEGRATED, ESG, MAQASID) */
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .showcase-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(11,34,57,0.06);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .showcase-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(11,34,57,0.11); }
+  .showcase-art {
+    height: 124px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    color: #fff;
+  }
+  .art-integrated { background: linear-gradient(135deg, #0b2239 0%, #0f4c5c 55%, #b5891e 100%); }
+  .art-esg { background: linear-gradient(135deg, #064e3b 0%, #0d7a5f 55%, #0369a1 100%); }
+  .art-maqasid { background: linear-gradient(135deg, #1e1b4b 0%, #0f4c5c 52%, #9a6b16 100%); }
+  .showcase-art-caption { max-width: 56%; z-index: 2; }
+  .showcase-art-caption .eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 800;
+    opacity: 0.9;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .showcase-art-caption h4 { font-size: 15px; font-weight: 800; line-height: 1.25; }
+  .showcase-art-caption p { font-size: 11px; opacity: 0.88; margin-top: 3px; line-height: 1.35; }
+  .showcase-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .score-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .score-big { font-size: 32px; font-weight: 900; color: var(--usim-navy); letter-spacing: -0.5px; }
+  .mini-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mini-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid #dbe3ec;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mini-pill:hover { background: #e2e8f0; border-color: #94a3b8; }
+
+  /* BAND TAGS */
+  .band-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .band-Leading { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .band-Advanced { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .band-Established { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .band-Developing { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .band-Emerging { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* TWO COLUMN PANELS */
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 18px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(15,41,66,0.04);
+    margin-bottom: 18px;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eef2f6;
+  }
+  .panel-header h3 { font-size: 15px; font-weight: 800; color: var(--usim-navy); }
+  .panel-header span { font-size: 11.5px; color: var(--muted); }
+
+  /* RANKING BARS WITH VISUAL ICONS */
+  .bar-row { margin-bottom: 12px; cursor: pointer; padding: 4px 6px; border-radius: 8px; transition: background 0.15s; }
+  .bar-row:hover { background: #f8fafc; }
+  .bar-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 5px; gap: 8px; }
+  .bar-left { display: flex; align-items: center; gap: 8px; }
+  .dim-icon {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    flex-shrink: 0;
+  }
+  .bar-track { height: 10px; background: #e9eef4; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    background: #f1f5f9;
+    color: var(--usim-navy);
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    position: sticky;
+    top: 0;
+  }
+  td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:hover td { background: #f8fafc; }
+
+  /* SIMULATOR */
+  .sim-banner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .sim-metric strong { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .sim-metric span { font-size: 20px; font-weight: 800; color: var(--usim-navy); }
+  .delta-pos { color: #15803d !important; }
+  .delta-neg { color: #b91c1c !important; }
+
+  @media (max-width: 1120px) {
+    .showcase-grid { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .slicer-bar { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .sidebar, .slicer-bar, .no-print { display: none !important; }
+    .main { margin-left: 0; max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT VERTICAL SIDEBAR -->
+<aside class="sidebar">
+  <div class="usim-logo-card">
+    <img src="data:image/jpeg;base64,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" alt="Universiti Sains Islam Malaysia (USIM) Official Logo" />
+    <div class="usim-logo-sub">iESG–Maqasid al-Shariah Portal</div>
+  </div>
+
+  <div class="nav-label">Executive Navigation</div>
+  <button class="nav-btn active" data-view="view-executive" onclick="switchView('view-executive', this)">
+    <span>📊 Executive Analysis</span>
+    <span class="badge-pill">KPIs</span>
+  </button>
+  <button class="nav-btn" data-view="view-action" onclick="switchView('view-action', this)">
+    <span>🎯 Action Plan</span>
+    <span class="badge-pill">14 Gaps</span>
+  </button>
+  <button class="nav-btn" data-view="view-simulator" onclick="switchView('view-simulator', this)">
+    <span>🎛️ Simulator</span>
+    <span class="badge-pill">What-If</span>
+  </button>
+  <button class="nav-btn" data-view="view-report" onclick="switchView('view-report', this)">
+    <span>📑 Full Report</span>
+    <span class="badge-pill">100 Items</span>
+  </button>
+
+  <div class="sidebar-card">
+    <strong>Workbook Data Source</strong>
+    <em>Copyright iESG Maqasid Final_4.xlsx</em> (<code>Read Me</code> sheet excluded · 100 Statements).
+    <div class="mode-toggle">
+      <button id="btn-mode-example" class="mode-btn active" onclick="setDataMode('example')">Simulated (100)</button>
+      <button id="btn-mode-live" class="mode-btn" onclick="setDataMode('live')">Live Simulator</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT VIEWPORT -->
+<main class="main">
+  <!-- TOP INSTITUTIONAL BANNER -->
+  <header class="hero-banner">
+    <div class="hero-left">
+      <div class="hero-logo-pill">
+        <img src="data:image/jpeg;base64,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" alt="USIM Logo" />
+      </div>
+      <div class="hero-text">
+        <h2>Integrated ESG–Maqasid al-Shariah Higher Education Dashboard</h2>
+        <p>Holistic Naqli &amp; Aqli Institutional Sustainability Analytics for Universiti Sains Islam Malaysia (USIM) Top Management, Senate &amp; Stakeholders</p>
+      </div>
+    </div>
+    <div class="hero-meta-badges">
+      <span class="meta-chip">⚖️ 50% ESG · 50% Maqasid</span>
+      <span class="meta-chip">📋 100 Indicators</span>
+    </div>
+  </header>
+
+  <!-- INTERACTIVE SLICERS -->
+  <section class="slicer-bar">
+    <div class="slicer-group">
+      <label>ESG Pillar Slicer</label>
+      <select id="filter-pillar" onchange="applyFilters()">
+        <option value="ALL">All ESG Pillars (E, S, G)</option>
+        <option value="E">Environment (E · 33 items)</option>
+        <option value="S">Social (S · 30 items)</option>
+        <option value="G">Governance (G · 37 items)</option>
+      </select>
+    </div>
+    <div class="slicer-group">
+      <label>Institutional Domain</label>
+      <select id="filter-domain" onchange="applyFilters()">
+        <option value="ALL">All 8 Institutional Domains</option>
+      </select>
+    </div>
+    <div class="slicer-group">
+      <label>Primary Maqasid Dimension</label>
+      <select id="filter-maqasid" onchange="applyFilters()">
+        <option value="ALL">All 5 Maqasid Objectives</option>
+        <option value="Hifz al-Din">Hifz al-Din (Religion &amp; Ethics)</option>
+        <option value="Hifz al-Nafs">Hifz al-Nafs (Life &amp; Wellbeing)</option>
+        <option value="Hifz al-Aql">Hifz al-Aql (Intellect &amp; Knowledge)</option>
+        <option value="Hifz al-Nasl">Hifz al-Nasl (Lineage &amp; Family)</option>
+        <option value="Hifz al-Mal">Hifz al-Mal (Wealth &amp; Stewardship)</option>
+      </select>
+    </div>
+    <div class="slicer-group">
+      <label>Maturity Band / Rating</label>
+      <select id="filter-band" onchange="applyFilters()">
+        <option value="ALL">All Maturity Levels</option>
+        <option value="CRITICAL">Critical / Priority Gaps (Rating 1–2)</option>
+        <option value="Established">Established (Rating 3 · 50%)</option>
+        <option value="Advanced">Advanced / Leading (Rating 4–5 · 75–100%)</option>
+      </select>
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">Reset Slicers</button>
+  </section>
+
+  <!-- VIEW 1: EXECUTIVE ANALYSIS -->
+  <section id="view-executive" class="view-section active">
+    <!-- VISUAL ILLUSTRATED CARDS FOR INTEGRATED INDEX, ESG SCORE & MAQASID SHARIAH SCORE -->
+    <div class="showcase-grid" id="exec-showcase-grid"></div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Maqasid al-Shariah Dimension Ranking (#1–#5)</h3>
+          <span>Weighted Mean (1.0 Primary / 0.5 Secondary) · Click to slice</span>
+        </div>
+        <div id="maqasid-ranking-bars"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>ESG Pillar &amp; Domain Performance Ranking (#1–#10)</h3>
+          <span>Ranked Highest to Lowest · Click to slice</span>
+        </div>
+        <div id="domain-ranking-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Filtered Indicator Matrix (<span id="filtered-count">100</span> Statements)</h3>
+        <span>Real-time slice across ESG pillars, domains, and Maqasid objectives</span>
+      </div>
+      <div style="overflow-x:auto; max-height:370px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pillar</th>
+              <th>Domain &amp; Theme</th>
+              <th>Assessment Statement</th>
+              <th>Primary Maqasid</th>
+              <th>Secondary</th>
+              <th>Rating</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="exec-indicator-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ACTION PLAN -->
+  <section id="view-action" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Strategic Priority Action Matrix &amp; USIM Institutional Interventions</h3>
+        <span>All 14 Priority Bottlenecks (Rating 1 = 0% and Rating 2 = 25%) with Assigned Owners</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Priority</th>
+              <th>ID</th>
+              <th>Pillar / Theme</th>
+              <th>Gap Statement</th>
+              <th>Current</th>
+              <th>Maqasid Impact</th>
+              <th>Recommended USIM Solution &amp; Responsible Unit</th>
+            </tr>
+          </thead>
+          <tbody id="action-plan-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: SIMULATOR -->
+  <section id="view-simulator" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Interactive Policy &amp; Rating What-If Simulator</h3>
+        <span>Modify ratings (1–5) or run Senate intervention presets</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn-reset" onclick="applyPreset('critical')">Scenario A: Fix Rating-1 Critical Gaps (G04, E12 → 4)</button>
+        <button class="btn-reset" onclick="applyPreset('all2to3')">Scenario B: Lift All Rating-2 Gaps to Established (3)</button>
+        <button class="btn-reset" onclick="applyPreset('reset')">Reset to Baseline</button>
+      </div>
+      <div class="sim-banner" id="sim-summary-banner"></div>
+      <div style="overflow-x:auto; max-height:460px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pillar</th>
+              <th>Theme</th>
+              <th>Statement</th>
+              <th>Primary Maqasid</th>
+              <th>Simulated Rating (1–5)</th>
+              <th>Normalised</th>
+            </tr>
+          </thead>
+          <tbody id="sim-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: FULL REPORT -->
+  <section id="view-report" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>USIM Senate &amp; Stakeholder Governance Report</h3>
+        <button class="btn-reset no-print" onclick="window.print()">Print / Save PDF Report</button>
+      </div>
+      <div id="full-report-content"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const USIM_LOGO_SRC = "data:image/jpeg;base64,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";
+const INDICATORS = [{"id": "E01", "p": "E", "d": "Faculty operations", "t": "Sustainable land use and biodiversity preservation", "s": "Our faculty dedicates a significant portion of its total land area to green spaces or biodiversity conservation", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E02", "p": "E", "d": "Faculty operations", "t": "Sustainable land use and biodiversity preservation", "s": "The number of plants and trees on faculty has increased compared to the previous year", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E03", "p": "E", "d": "Faculty operations", "t": "Sustainable land use and biodiversity preservation", "s": "Our faculty organizes multiple tree planting events each year", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E04", "p": "E", "d": "Faculty operations", "t": "Emission reduction", "s": "Smart systems have been implemented to monitor and manage energy consumption on faculty", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E05", "p": "E", "d": "Faculty operations", "t": "Emission reduction", "s": "A large proportion of lighting fixtures on faculty are eco-friendly or energy-efficient", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "E06", "p": "E", "d": "Faculty operations", "t": "Emission reduction", "s": "Our institution has a telecommuting (working from home) policy to reduce transport-related emissions", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "E07", "p": "E", "d": "Faculty operations", "t": "Use of renewable energy", "s": "A significant percentage of the electricity used by the institution is generated from renewable sources", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E08", "p": "E", "d": "Faculty operations", "t": "Use of renewable energy", "s": "Natural daylight is effectively used in classrooms and offices to minimize artificial lighting", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E09", "p": "E", "d": "Faculty operations", "t": "Use of renewable energy", "s": "The amount of renewable energy used by the university per student or staff member is high", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E10", "p": "E", "d": "Faculty operations", "t": "Energy management", "s": "Energy consumption per square meter of faculty facilities has decreased over time", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E11", "p": "E", "d": "Faculty operations", "t": "Energy management", "s": "AI-driven energy management systems are in place to optimize energy use", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E12", "p": "E", "d": "Faculty operations", "t": "Energy management", "s": "The majority of appliances and equipment on faculty are energy-efficient models", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 1, "en": 0.0, "flag": ""}, {"id": "E13", "p": "E", "d": "Faculty operations", "t": "Waste reduction", "s": "A formal “Reduce, Reuse, Recycle (3R)” waste management program has been implemented across the faculty", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "E14", "p": "E", "d": "Faculty operations", "t": "Waste reduction", "s": "The total amount of waste generated has decreased compared to the previous year", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "E15", "p": "E", "d": "Faculty operations", "t": "Waste reduction", "s": "A high proportion of waste bins on faculty are designated for separate waste collection", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "E16", "p": "E", "d": "Faculty operations", "t": "Water Conservation", "s": "Our institution monitors its annual water consumption per student and staff", "m1": "Hifz al-Mal", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "E17", "p": "E", "d": "Faculty operations", "t": "Water Conservation", "s": "Water consumption reduced compared to the previous year", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "E18", "p": "E", "d": "Faculty operations", "t": "Water Conservation", "s": "Our university manages water resources efficiently", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 5, "en": 100.0, "flag": ""}, {"id": "E19", "p": "E", "d": "Research and innovation", "t": "Research environmental impact assessment", "s": "Research projects regularly include environmental impact assessments", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E20", "p": "E", "d": "Research and innovation", "t": "Research environmental impact assessment", "s": "University research contributes meaningfully to environmental sustainability", "m1": "Hifz al-Aql", "m2": "Hifz al-Nafs", "er": 4, "en": 75.0, "flag": ""}, {"id": "E21", "p": "E", "d": "Research and innovation", "t": "Research environmental impact assessment", "s": "A notable portion of research funding is allocated to environmental impact studies", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "E22", "p": "E", "d": "Research and innovation", "t": "Sustainable focus curriculum and teach initiatives", "s": "Sustainability topics are systematically integrated into mandatory courses across disciplines", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "E23", "p": "E", "d": "Research and innovation", "t": "Sustainable focus curriculum and teach initiatives", "s": "Staff are actively engaged in sustainability-related teaching and research initiatives", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "E24", "p": "E", "d": "Research and innovation", "t": "Sustainable focus curriculum and teach initiatives", "s": "Students are actively involved in sustainability-related research projects", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "E25", "p": "E", "d": "Procurement", "t": "Climate change and adaptation strategies", "s": "Green infrastructure projects are regularly implemented to enhance faculty sustainability", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 2, "en": 25.0, "flag": ""}, {"id": "E26", "p": "E", "d": "Procurement", "t": "Climate change and adaptation strategies", "s": "Students and staff frequently participate in climate adaptation awareness and training programs", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "E27", "p": "E", "d": "Procurement", "t": "Climate change and adaptation strategies", "s": "Climate adaptation topics are well integrated into university curricula", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "E28", "p": "E", "d": "Procurement", "t": "Sustainable procurement policies and practices", "s": "Most of our university’s suppliers follow ethical standards in their business practices (e.g., fair labour, transparency, sustainability)", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "E29", "p": "E", "d": "Procurement", "t": "Sustainable procurement policies and practices", "s": "A large proportion of procured products are eco-certified", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "E30", "p": "E", "d": "Procurement", "t": "Sustainable procurement policies and practices", "s": "A significant share of products procured by the university are locally sourced", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "E31", "p": "E", "d": "Procurement", "t": "Green supply chain management", "s": "Suppliers to our faculty hold verified environmental certifications", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "E32", "p": "E", "d": "Procurement", "t": "Green supply chain management", "s": "Office supplies and other products purchased by the faculty are primarily made from recycled raw materials", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 2, "en": 25.0, "flag": ""}, {"id": "E33", "p": "E", "d": "Procurement", "t": "Green supply chain management", "s": "Administrative processes in procurement are largely digital rather than paper-based", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 5, "en": 100.0, "flag": ""}, {"id": "S01", "p": "S", "d": "Equity and access", "t": "Socioeconomic equity and affordability initiatives", "s": "The annual amount allocated to financial aid programs represents a significant share of the faculty’s total budget", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "S02", "p": "S", "d": "Equity and access", "t": "Socioeconomic equity and affordability initiatives", "s": "A high percentage of students receive financial aid or scholarships", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S03", "p": "S", "d": "Equity and access", "t": "Socioeconomic equity and affordability initiatives", "s": "Students have platform to report on the issues of financial", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "S04", "p": "S", "d": "Equity and access", "t": "Universal design principles for accessibility and inclusivity", "s": "University buildings are fully accessible to people with disabilities", "m1": "Hifz al-Nafs", "m2": "Hifz al-Aql", "er": 5, "en": 100.0, "flag": ""}, {"id": "S05", "p": "S", "d": "Equity and access", "t": "Universal design principles for accessibility and inclusivity", "s": "Accessibility and inclusivity principles are consistently applied in course design", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "S06", "p": "S", "d": "Equity and access", "t": "Universal design principles for accessibility and inclusivity", "s": "Online learning platforms are accessible and usable for students with disabilities", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S07", "p": "S", "d": "Equity and access", "t": "Child care and family support services", "s": "Our university maintains partnerships with childcare institutions that benefit employees and students", "m1": "Hifz al-Nasl", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S08", "p": "S", "d": "Equity and access", "t": "Child care and family support services", "s": "Family support programs (e.g., parental leave, flexible work hours) are actively implemented at our university", "m1": "Hifz al-Nasl", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S09", "p": "S", "d": "Equity and access", "t": "Child care and family support services", "s": "Students and staff are well informed about available family support services", "m1": "Hifz al-Nasl", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S10", "p": "S", "d": "Equity and access", "t": "Access and support for students from marginalized communities", "s": "Academic resources are accessible to students from marginalized or underrepresented communities", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "S11", "p": "S", "d": "Equity and access", "t": "Access and support for students from marginalized communities", "s": "Students from marginalized or underrepresented communities are represented in student leadership positions", "m1": "Hifz al-Nasl", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "S12", "p": "S", "d": "Equity and access", "t": "Access and support for students from marginalized communities", "s": "Awareness of support programs for marginalized or underrepresented communities is high among students and staff", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S13", "p": "S", "d": "Equity and access", "t": "Diversity, equity and inclusion policies and practices", "s": "Formal diversity, equity, and inclusion (DEI) policies are in place and operational", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "S14", "p": "S", "d": "Equity and access", "t": "Diversity, equity and inclusion policies and practices", "s": "The overall university culture is inclusive and supportive of underrepresented groups", "m1": "Hifz al-Nasl", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "S15", "p": "S", "d": "Equity and access", "t": "Diversity, equity and inclusion policies and practices", "s": "Staff and students are aware of DEI initiatives and their relevance", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S16", "p": "S", "d": "Wellbeing", "t": "Campus safety and security measures", "s": "Emergency response systems (e.g., alarms, call boxes) are visible and operational across campus", "m1": "Hifz al-Nafs", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S17", "p": "S", "d": "Wellbeing", "t": "Campus safety and security measures", "s": "Campus security policies explicitly address harassment and violence prevention", "m1": "Hifz al-Nafs", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "S18", "p": "S", "d": "Wellbeing", "t": "Campus safety and security measures", "s": "Students and staff perceive the campus as a safe environment", "m1": "Hifz al-Nafs", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "S19", "p": "S", "d": "Wellbeing", "t": "Mental health and wellbeing support services", "s": "Our university provides comprehensive emotional and social well-being programs (e.g., counseling, stress management, peer networks)", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 2, "en": 25.0, "flag": ""}, {"id": "S20", "p": "S", "d": "Wellbeing", "t": "Mental health and wellbeing support services", "s": "Our institution actively promotes physical health and encourages participation in sports or wellness activities", "m1": "Hifz al-Nafs", "m2": "Hifz al-Nasl", "er": 2, "en": 25.0, "flag": ""}, {"id": "S21", "p": "S", "d": "Wellbeing", "t": "Mental health and wellbeing support services", "s": "Academic mentoring and research development programs are regularly offered to support intellectual well-being", "m1": "Hifz al-Aql", "m2": "Hifz al-Nasl", "er": 3, "en": 50.0, "flag": ""}, {"id": "S22", "p": "S", "d": "Research and innovation", "t": "Innovation for social good", "s": "Our university frequently partners with local communities to foster social innovation", "m1": "Hifz al-Aql", "m2": "Hifz al-Nasl", "er": 3, "en": 50.0, "flag": ""}, {"id": "S23", "p": "S", "d": "Research and innovation", "t": "Innovation for social good", "s": "Students and staff perceive our university as strongly committed to social innovation", "m1": "Hifz al-Nafs", "m2": "Hifz al-Nasl", "er": 4, "en": 75.0, "flag": ""}, {"id": "S24", "p": "S", "d": "Research and innovation", "t": "Innovation for social good", "s": "Our institution demonstrates a strong commitment to social responsibility", "m1": "Hifz al-Nafs", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S25", "p": "S", "d": "Research and innovation", "t": "Research social impact assessments", "s": "Social impact considerations are routinely integrated into the design of research projects", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "S26", "p": "S", "d": "Research and innovation", "t": "Research social impact assessments", "s": "University research activities are actively connected to local community development efforts", "m1": "Hifz al-Aql", "m2": "Hifz al-Nasl", "er": 3, "en": 50.0, "flag": ""}, {"id": "S27", "p": "S", "d": "Research and innovation", "t": "Research social impact assessments", "s": "Research outcomes contribute to economic development or job creation", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "S28", "p": "S", "d": "Research and innovation", "t": "Community engagement in research to address social issues", "s": "The university collaborates with communities on social impact research projects", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "S29", "p": "S", "d": "Research and innovation", "t": "Community engagement in research to address social issues", "s": "Research activities have led to measurable policy changes addressing social issues", "m1": "Hifz al-Din", "m2": "Hifz al-Din", "er": 3, "en": 50.0, "flag": ""}, {"id": "S30", "p": "S", "d": "Research and innovation", "t": "Community engagement in research to address social issues", "s": "Research outcomes are well aligned with social equity and inclusion goals", "m1": "Hifz al-Din", "m2": "Hifz al-Nasl", "er": 2, "en": 25.0, "flag": ""}, {"id": "G01", "p": "G", "d": "Management and accountability", "t": "Diversity among university leadership", "s": "University leadership reflects diversity in gender, ethnicity, and background", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 4, "en": 75.0, "flag": ""}, {"id": "G02", "p": "G", "d": "Management and accountability", "t": "Diversity among university leadership", "s": "Leadership development programs within the university prioritize diversity and inclusion", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G03", "p": "G", "d": "Management and accountability", "t": "Diversity among university leadership", "s": "Recruitment and promotion processes for leadership positions actively promote diversity", "m1": "Hifz al-Aql", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "G04", "p": "G", "d": "Management and accountability", "t": "Transparent and Accountable Decision-Making Process", "s": "Decision-making processes within the institution are clearly documented and publicly accessible", "m1": "Hifz al-Din", "m2": "Hifz al-Nafs", "er": 1, "en": 0.0, "flag": ""}, {"id": "G05", "p": "G", "d": "Management and accountability", "t": "Transparent and Accountable Decision-Making Process", "s": "Stakeholders (staff, students, external partners) regularly participate in institutional decision-making processes", "m1": "Hifz al-Din", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "G06", "p": "G", "d": "Management and accountability", "t": "Transparent and Accountable Decision-Making Process", "s": "Governing bodies provide timely feedback on key institutional decisions", "m1": "Hifz al-Din", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "G07", "p": "G", "d": "Management and accountability", "t": "Compliance with applicable EU laws and regulations", "s": "Our university’s organizational practices are consistent with the regulatory requirements (e.g., data protection, health and safety, environmental and labour standards)", "m1": "Hifz al-Nafs", "m2": "Hifz al-Nafs", "er": 3, "en": 50.0, "flag": ""}, {"id": "G08", "p": "G", "d": "Management and accountability", "t": "Compliance with applicable EU laws and regulations", "s": "Internal audits to ensure compliance with laws are conducted regularly", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 5, "en": 100.0, "flag": ""}, {"id": "G09", "p": "G", "d": "Management and accountability", "t": "Compliance with applicable EU laws and regulations", "s": "Staff receive regular training on  regulations relevant to their roles", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G10", "p": "G", "d": "Management and accountability", "t": "Impartiality and independence of academic research", "s": "Academic staff perceive a high level of academic freedom in conducting research", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 5, "en": 100.0, "flag": ""}, {"id": "G11", "p": "G", "d": "Management and accountability", "t": "Impartiality and independence of academic research", "s": "The level of protection of academic freedom (e.g., in creating teaching materials, choosing textbooks, defining the teaching plan) is adequate", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G12", "p": "G", "d": "Management and accountability", "t": "Impartiality and independence of academic research", "s": "Allocation of research funding within the institution is transparent and well communicated", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 5, "en": 100.0, "flag": ""}, {"id": "G13", "p": "G", "d": "Ethics and integrity", "t": "Risk management and ethical conduct", "s": "Ethical guidelines are clearly defined and consistently enforced across our institution", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G14", "p": "G", "d": "Ethics and integrity", "t": "Risk management and ethical conduct", "s": "Staff regularly participate in risk awareness and prevention training programs", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G15", "p": "G", "d": "Ethics and integrity", "t": "Risk management and ethical conduct", "s": "Ethical considerations are systematically integrated into financial and administrative decisions", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G16", "p": "G", "d": "Ethics and integrity", "t": "Risk management and ethical conduct", "s": "Our institution’s code of ethics is implemented and followed across the organization", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G17", "p": "G", "d": "Ethics and integrity", "t": "Ethics and integrity training for staff and students", "s": "Staff receive regular training and awareness sessions on ethics and integrity", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G18", "p": "G", "d": "Ethics and integrity", "t": "Ethics and integrity training for staff and students", "s": "Principles of ethics and integrity are incorporated into the student curriculum", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G19", "p": "G", "d": "Ethics and integrity", "t": "Ethics and integrity training for staff and students", "s": "Students receive regular training and awareness programs", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G20", "p": "G", "d": "Ethics and integrity", "t": "Anti-corruption policies and practices", "s": "Our university has established clear anti-corruption policies and practices", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G21", "p": "G", "d": "Ethics and integrity", "t": "Anti-corruption policies and practices", "s": "Effective whistleblower protection mechanisms exist for reporting corruption or unethical behavior", "m1": "Hifz al-Din", "m2": "Hifz al-Mal", "er": 5, "en": 100.0, "flag": ""}, {"id": "G22", "p": "G", "d": "Ethics and integrity", "t": "Anti-corruption policies and practices", "s": "Employees and students are aware of anti-corruption policies and how to report violations", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G23", "p": "G", "d": "Digital readiness and security", "t": "Digital readiness and cybersecurity", "s": "Our university has a comprehensive digital readiness strategy (covering infrastructure, e-learning tools, etc.)", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G24", "p": "G", "d": "Digital readiness and security", "t": "Digital readiness and cybersecurity", "s": "Strong cybersecurity measures are in place to protect institutional data and systems", "m1": "Hifz al-Mal", "m2": "Hifz al-Nafs", "er": 4, "en": 75.0, "flag": ""}, {"id": "G25", "p": "G", "d": "Digital readiness and security", "t": "Digital readiness and cybersecurity", "s": "Cybersecurity risks and systems are tested and assessed regularly", "m1": "Hifz al-Mal", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G26", "p": "G", "d": "Digital readiness and security", "t": "Data privacy and security policies and practices", "s": "Our university fully complies with national data protection regulations", "m1": "Hifz al-Nafs", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G27", "p": "G", "d": "Digital readiness and security", "t": "Data privacy and security policies and practices", "s": "Staff and students are aware of the institution’s data privacy policies and practices", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 2, "en": 25.0, "flag": ""}, {"id": "G28", "p": "G", "d": "Digital readiness and security", "t": "Data privacy and security policies and practices", "s": "Data privacy policies are regularly updated to comply with changing legal requirements", "m1": "Hifz al-Mal", "m2": "Hifz al-Nafs", "er": 4, "en": 75.0, "flag": ""}, {"id": "G29", "p": "G", "d": "Digital readiness and security", "t": "Data training for staff", "s": "Digital literacy training is routinely provided to staff members", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G30", "p": "G", "d": "Digital readiness and security", "t": "Data training for staff", "s": "Staff training programs are tailored to individual roles and digital responsibilities", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 4, "en": 75.0, "flag": ""}, {"id": "G31", "p": "G", "d": "Digital readiness and security", "t": "Data training for staff", "s": "Digital literacy is a standard component of employee onboarding processes", "m1": "Hifz al-Aql", "m2": "Hifz al-Mal", "er": 3, "en": 50.0, "flag": ""}, {"id": "G32", "p": "G", "d": "Stakeholder engagement and communication", "t": "Stakeholder management and consultation processes", "s": "Key stakeholders are actively involved in institutional decision-making processes", "m1": "Hifz al-Mal", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "G33", "p": "G", "d": "Stakeholder engagement and communication", "t": "Stakeholder management and consultation processes", "s": "External stakeholders are consulted regularly on research or policy-related changes", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "G34", "p": "G", "d": "Stakeholder engagement and communication", "t": "Stakeholder management and consultation processes", "s": "Institutional communication with stakeholders about policy or research decisions is effective and transparent", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "G35", "p": "G", "d": "Stakeholder engagement and communication", "t": "Public communication and transparency", "s": "Research findings and university activities are published in publicly accessible reports", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "G36", "p": "G", "d": "Stakeholder engagement and communication", "t": "Public communication and transparency", "s": "The university regularly hosts public events or conferences open to external audiences", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}, {"id": "G37", "p": "G", "d": "Stakeholder engagement and communication", "t": "Public communication and transparency", "s": "A significant proportion of research initiatives include public engagement components", "m1": "Hifz al-Aql", "m2": "Hifz al-Aql", "er": 3, "en": 50.0, "flag": ""}];
+
+const MAQASID_META = {
+  "Hifz al-Din":  { icon: "🕌", sub: "Protection of Faith, Ethics & Amanah" },
+  "Hifz al-Nafs": { icon: "🛡️", sub: "Protection of Life, Safety & Wellbeing" },
+  "Hifz al-Aql":  { icon: "📖", sub: "Protection of Intellect & Naqli–Aqli Knowledge" },
+  "Hifz al-Nasl": { icon: "🌱", sub: "Protection of Lineage, Family & Continuity" },
+  "Hifz al-Mal":  { icon: "⚖️", sub: "Protection of Wealth & Resource Stewardship" }
+};
+
+const ACTION_SOLUTIONS = {
+  G04: { prio: "P1 · Critical", owner: "Registrar / CQA", sol: "Publish Senate & Executive Committee charters, governance SOPs, and public decision summaries on the USIM Governance Portal." },
+  E12: { prio: "P1 · Critical", owner: "JPPF / Bursar", sol: "Mandate Suruhanjaya Tenaga 4/5-Star energy-efficiency specs for all campus tenders and phase out legacy high-draw lab/HVAC units." },
+  S19: { prio: "P2 · High", owner: "PHEP / Counseling Unit", sol: "Expand Kaunseling Sejahtera peer-counseling networks across all faculties and deploy proactive digital mental health check-ins." },
+  S20: { prio: "P2 · High", owner: "PHEP / Sports Centre", sol: "Launch structured campus sports leagues, active-campus challenges, and staff/student fitness wellness credits." },
+  E06: { prio: "P2 · High", owner: "Registrar / HR", sol: "Formalize a hybrid/telecommuting policy for eligible administrative roles to cut scope-3 commuting emissions." },
+  E13: { prio: "P2 · High", owner: "JPPF / Green Campus", sol: "Implement a campus-wide 3R waste-sorting audit, digital waste tracking, and zero single-use plastic procurement rules." },
+  E25: { prio: "P2 · High", owner: "JPPF / Development", sol: "Embed green roofs, rainwater harvesting, and permeable bioswales into campus maintenance and capital works." },
+  E32: { prio: "P2 · High", owner: "Bursar / Procurement", sol: "Set a >=50% certified recycled-content threshold for all faculty paper, toner, and office supply contracts." },
+  E22: { prio: "P3 · Medium", owner: "CQA / Faculties", sol: "Integrate mandatory Naqli–Aqli sustainability modules across undergraduate core courses during MQA curriculum reviews." },
+  S01: { prio: "P3 · Medium", owner: "PWZ / Bursar", sol: "Ring-fence dedicated Wakaf & Zakat endowment yields to increase the faculty budget share for B40/asnaf financial aid." },
+  S05: { prio: "P3 · Medium", owner: "CQA / Goal ITQAN", sol: "Adopt Universal Design for Learning (UDL) checklists for all GOALS/LMS course materials and assessments." },
+  S30: { prio: "P3 · Medium", owner: "PPPI / RMC", sol: "Introduce social-equity & community-inclusion scoring rubrics in internal USIM research grant evaluations." },
+  G27: { prio: "P3 · Medium", owner: "Goal ITQAN / Legal", sol: "Require annual PDPA & cybersecurity micro-credential completion for all USIM staff and incoming students." }
+};
+
+let dataMode = "example";
+let simRatings = {};
+INDICATORS.forEach(x => simRatings[x.id] = x.er);
+
+const norm = r => ((r - 1) / 4) * 100;
+function getBand(score) {
+  const s = Math.round(score);
+  if (s >= 81) return "Leading";
+  if (s >= 61) return "Advanced";
+  if (s >= 41) return "Established";
+  if (s >= 21) return "Developing";
+  return "Emerging";
+}
+
+function computeMetrics(ratingsMap) {
+  const pillars = { E: [], S: [], G: [] };
+  INDICATORS.forEach(item => {
+    const r = ratingsMap[item.id] ?? item.er;
+    pillars[item.p].push(norm(r));
+  });
+  const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+  const E = mean(pillars.E), S = mean(pillars.S), G = mean(pillars.G);
+  const ESG = (E + S + G) / 3;
+
+  const dims = ["Hifz al-Din", "Hifz al-Nafs", "Hifz al-Aql", "Hifz al-Nasl", "Hifz al-Mal"];
+  const maq = {};
+  dims.forEach(dim => {
+    let c1 = 0, c2 = 0, s1 = 0, s2 = 0;
+    INDICATORS.forEach(item => {
+      const sc = norm(ratingsMap[item.id] ?? item.er);
+      if (item.m1 === dim) { c1 += 1; s1 += sc; }
+      if (item.m2 === dim) { c2 += 1; s2 += sc; }
+    });
+    maq[dim] = (s1 + s2) / (c1 + 0.5 * c2);
+  });
+  const MaqIndex = mean(dims.map(d => maq[d]));
+  const Integrated = 0.5 * ESG + 0.5 * MaqIndex;
+  return { E, S, G, ESG, maq, MaqIndex, Integrated };
+}
+
+function switchView(viewId, btn) {
+  document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setDataMode(mode) {
+  dataMode = mode;
+  document.getElementById("btn-mode-example").classList.toggle("active", mode === "example");
+  document.getElementById("btn-mode-live").classList.toggle("active", mode === "live");
+  renderAll();
+}
+
+function initDomainSlicer() {
+  const domains = [...new Set(INDICATORS.map(i => i.d))];
+  const sel = document.getElementById("filter-domain");
+  domains.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d; opt.textContent = d;
+    sel.appendChild(opt);
+  });
+}
+
+function getFilteredIndicators() {
+  const p = document.getElementById("filter-pillar").value;
+  const d = document.getElementById("filter-domain").value;
+  const m = document.getElementById("filter-maqasid").value;
+  const b = document.getElementById("filter-band").value;
+  const activeMap = dataMode === "example" ? Object.fromEntries(INDICATORS.map(x => [x.id, x.er])) : simRatings;
+
+  return INDICATORS.filter(item => {
+    const r = activeMap[item.id];
+    if (p !== "ALL" && item.p !== p) return false;
+    if (d !== "ALL" && item.d !== d) return false;
+    if (m !== "ALL" && item.m1 !== m) return false;
+    if (b === "CRITICAL" && r > 2) return false;
+    if (b === "Established" && r !== 3) return false;
+    if (b === "Advanced" && r < 4) return false;
+    return true;
+  });
+}
+
+function resetFilters() {
+  document.getElementById("filter-pillar").value = "ALL";
+  document.getElementById("filter-domain").value = "ALL";
+  document.getElementById("filter-maqasid").value = "ALL";
+  document.getElementById("filter-band").value = "ALL";
+  applyFilters();
+}
+
+function applyFilters() {
+  renderExecutive();
+}
+
+/* BESPOKE ILLUSTRATED ARTWORKS FOR INTEGRATED, ESG, AND MAQASID SCORE CARDS */
+function getIntegratedArtworkSVG() {
+  return `
+    <svg width="112" height="96" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="glowInt" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="50" r="46" fill="url(#glowInt)"/>
+      <!-- Rub el Hizb Islamic Geometric Star -->
+      <rect x="33" y="23" width="54" height="54" rx="6" stroke="#facc15" stroke-width="2" fill="rgba(255,255,255,0.08)"/>
+      <rect x="33" y="23" width="54" height="54" rx="6" transform="rotate(45 60 50)" stroke="#86efac" stroke-width="2" fill="rgba(16,185,129,0.12)"/>
+      <!-- Central Globe + Open Book of Naqli & Aqli -->
+      <circle cx="60" cy="46" r="15" fill="#0d9488" stroke="#fef08a" stroke-width="1.8"/>
+      <path d="M47 46 H73 M60 31 V61 M50 38 C55 41, 65 41, 70 38 M50 54 C55 51, 65 51, 70 54" stroke="#ccfbf1" stroke-width="1.2"/>
+      <!-- Open Book Base -->
+      <path d="M40 66 Q50 61 60 66 Q70 61 80 66 L78 74 Q69 70 60 74 Q51 70 42 74 Z" fill="#fef08a" stroke="#92400e" stroke-width="1.2"/>
+    </svg>`;
+}
+
+function getEsgArtworkSVG() {
+  return `
+    <svg width="118" height="96" viewBox="0 0 128 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sun & Clean Energy Rays (Environment) -->
+      <circle cx="28" cy="24" r="11" fill="#fde047" opacity="0.9"/>
+      <path d="M28 8 V11 M28 37 V40 M12 24 H15 M41 24 H44 M17 13 L19 15 M37 33 L39 35" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+      <!-- Lush Campus Hills & Leaf (E) -->
+      <path d="M8 76 Q34 46 62 76 Z" fill="#22c55e" opacity="0.9"/>
+      <path d="M24 64 C24 50, 38 44, 44 45 C43 56, 35 64, 24 64 Z" fill="#bbf7d0"/>
+      <!-- Classical University Governance Pillars (G) -->
+      <polygon points="88,22 66,34 110,34" fill="#e0e7ff" stroke="#c7d2fe" stroke-width="1.4"/>
+      <rect x="71" y="34" width="5" height="24" rx="1" fill="#f8fafc"/>
+      <rect x="85.5" y="34" width="5" height="24" rx="1" fill="#f8fafc"/>
+      <rect x="100" y="34" width="5" height="24" rx="1" fill="#f8fafc"/>
+      <rect x="65" y="58" width="46" height="4" rx="1.5" fill="#c7d2fe"/>
+      <!-- Connected Community People (Social) -->
+      <circle cx="56" cy="69" r="5" fill="#7dd3fc"/>
+      <circle cx="72" cy="69" r="5" fill="#bae6fd"/>
+      <path d="M47 86 C47 79, 65 79, 65 86 Z" fill="#38bdf8"/>
+      <path d="M63 86 C63 79, 81 79, 81 86 Z" fill="#7dd3fc"/>
+    </svg>`;
+}
+
+function getMaqasidArtworkSVG() {
+  return `
+    <svg width="118" height="96" viewBox="0 0 128 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Islamic Pointed Mihrab Arch -->
+      <path d="M26 88 V46 C26 26, 64 12, 64 12 C64 12, 102 26, 102 46 V88 Z" fill="rgba(255,255,255,0.09)" stroke="#facc15" stroke-width="2"/>
+      <!-- Crescent & Star at Apex (Hifz al-Din) -->
+      <path d="M67 21 A6 6 0 1 0 67 31 A4.6 4.6 0 1 1 67 21 Z" fill="#fde047"/>
+      <!-- Golden Mizan Balance Scale (Hifz al-Mal & Justice) -->
+      <line x1="64" y1="36" x2="64" y2="74" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="42" y1="45" x2="86" y2="45" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M35 57 Q42 64 49 57 Z" fill="#fde047"/>
+      <path d="M79 57 Q86 64 93 57 Z" fill="#fde047"/>
+      <line x1="42" y1="45" x2="36" y2="57" stroke="#fef9c3" stroke-width="1.2"/>
+      <line x1="42" y1="45" x2="48" y2="57" stroke="#fef9c3" stroke-width="1.2"/>
+      <line x1="86" y1="45" x2="80" y2="57" stroke="#fef9c3" stroke-width="1.2"/>
+      <line x1="86" y1="45" x2="92" y2="57" stroke="#fef9c3" stroke-width="1.2"/>
+      <!-- Pedestal & Five Maqasid Jewels -->
+      <rect x="48" y="74" width="32" height="5" rx="2.5" fill="#facc15"/>
+      <circle cx="40" cy="84" r="3" fill="#86efac"/>
+      <circle cx="52" cy="84" r="3" fill="#7dd3fc"/>
+      <circle cx="64" cy="84" r="3.5" fill="#fde047"/>
+      <circle cx="76" cy="84" r="3" fill="#c4b5fd"/>
+      <circle cx="88" cy="84" r="3" fill="#fda4af"/>
+    </svg>`;
+}
+
+function renderExecutive() {
+  const activeMap = dataMode === "example" ? Object.fromEntries(INDICATORS.map(x => [x.id, x.er])) : simRatings;
+  const m = computeMetrics(activeMap);
+
+  const esgRanks = [
+    { key: "G", label: "G", val: m.G },
+    { key: "S", label: "S", val: m.S },
+    { key: "E", label: "E", val: m.E }
+  ].sort((a, b) => b.val - a.val);
+  const rankLookup = Object.fromEntries(esgRanks.map((x, idx) => [x.key, idx + 1]));
+
+  const maqSorted = Object.entries(m.maq).sort((a, b) => b[1] - a[1]);
+
+  document.getElementById("exec-showcase-grid").innerHTML = `
+    <!-- 1. INTEGRATED iESG-MAQASID CARD -->
+    <div class="showcase-card">
+      <div class="showcase-art art-integrated">
+        <div class="showcase-art-caption">
+          <span class="eyebrow">Composite Benchmark</span>
+          <h4>Integrated iESG–Maqasid Index</h4>
+          <p>Balanced 50% ESG &amp; 50% Maqasid institutional score</p>
+        </div>
+        ${getIntegratedArtworkSVG()}
+      </div>
+      <div class="showcase-body">
+        <div class="score-row">
+          <div class="score-big">${m.Integrated.toFixed(2)}%</div>
+          <span class="band-tag band-${getBand(m.Integrated)}">${getBand(m.Integrated)}</span>
+        </div>
+        <div class="mini-pills">
+          <span class="mini-pill" onclick="resetFilters()">All 100 Indicators</span>
+          <span class="mini-pill" onclick="document.getElementById('filter-band').value='CRITICAL';applyFilters();">14 Priority Gaps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ESG SCORE CARD WITH DEDICATED ESG PICTURE -->
+    <div class="showcase-card">
+      <div class="showcase-art art-esg">
+        <div class="showcase-art-caption">
+          <span class="eyebrow">Operational Sustainability</span>
+          <h4>ESG Score (E · S · G)</h4>
+          <p>Environmental, Social &amp; Governance pillar mean</p>
+        </div>
+        ${getEsgArtworkSVG()}
+      </div>
+      <div class="showcase-body">
+        <div class="score-row">
+          <div class="score-big">${m.ESG.toFixed(2)}%</div>
+          <span class="band-tag band-${getBand(m.ESG)}">${getBand(m.ESG)}</span>
+        </div>
+        <div class="mini-pills">
+          <span class="mini-pill" onclick="document.getElementById('filter-pillar').value='G';applyFilters();">G: ${m.G.toFixed(1)}% (#${rankLookup.G})</span>
+          <span class="mini-pill" onclick="document.getElementById('filter-pillar').value='S';applyFilters();">S: ${m.S.toFixed(1)}% (#${rankLookup.S})</span>
+          <span class="mini-pill" onclick="document.getElementById('filter-pillar').value='E';applyFilters();">E: ${m.E.toFixed(1)}% (#${rankLookup.E})</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MAQASID SHARIAH SCORE CARD WITH DEDICATED MAQASID PICTURE -->
+    <div class="showcase-card">
+      <div class="showcase-art art-maqasid">
+        <div class="showcase-art-caption">
+          <span class="eyebrow">Higher Shariah Objectives</span>
+          <h4>Maqasid al-Shariah Score</h4>
+          <p>5 Dimensions · Outperforms ESG by +${(m.MaqIndex - m.ESG).toFixed(2)}%</p>
+        </div>
+        ${getMaqasidArtworkSVG()}
+      </div>
+      <div class="showcase-body">
+        <div class="score-row">
+          <div class="score-big">${m.MaqIndex.toFixed(2)}%</div>
+          <span class="band-tag band-${getBand(m.MaqIndex)}">${getBand(m.MaqIndex)}</span>
+        </div>
+        <div class="mini-pills">
+          <span class="mini-pill" onclick="document.getElementById('filter-maqasid').value='${maqSorted[0][0]}';applyFilters();">#1 ${maqSorted[0][0]}: ${maqSorted[0][1].toFixed(1)}%</span>
+          <span class="mini-pill" onclick="document.getElementById('filter-maqasid').value='${maqSorted[4][0]}';applyFilters();">#5 ${maqSorted[4][0]}: ${maqSorted[4][1].toFixed(1)}%</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Maqasid Ranked Bars
+  document.getElementById("maqasid-ranking-bars").innerHTML = maqSorted.map(([dim, val], idx) => {
+    const band = getBand(val);
+    const meta = MAQASID_META[dim] || { icon: "✨", sub: "" };
+    const color = idx === 0 ? "#137a56" : idx === maqSorted.length - 1 ? "#b45309" : "#0d6e6e";
+    return `
+      <div class="bar-row" onclick="document.getElementById('filter-maqasid').value='${dim}';applyFilters();">
+        <div class="bar-meta">
+          <div class="bar-left">
+            <span class="dim-icon">${meta.icon}</span>
+            <div>
+              <strong>#${idx + 1} ${dim}</strong>
+              <span style="font-size:11px;color:#64748b;display:block;">${meta.sub}</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <strong>${val.toFixed(2)}%</strong> · <span class="band-tag band-${band}">${band}</span>
+          </div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${val}%;background:${color};"></div></div>
+      </div>`;
+  }).join("");
+
+  // Domain Ranked Bars
+  const domains = [...new Set(INDICATORS.map(x => `${x.p}|${x.d}`))].map(key => {
+    const [p, d] = key.split("|");
+    const sub = INDICATORS.filter(x => x.p === p && x.d === d);
+    const avg = sub.reduce((acc, x) => acc + norm(activeMap[x.id]), 0) / sub.length;
+    return { p, d, avg };
+  }).sort((a, b) => b.avg - a.avg);
+
+  document.getElementById("domain-ranking-bars").innerHTML = domains.map((item, idx) => {
+    const color = item.p === "E" ? "#15803d" : item.p === "S" ? "#0369a1" : "#6d28d9";
+    const icon = item.p === "E" ? "🌿" : item.p === "S" ? "🤝" : "🏛️";
+    return `
+      <div class="bar-row" onclick="document.getElementById('filter-domain').value='${item.d}';applyFilters();">
+        <div class="bar-meta">
+          <div class="bar-left">
+            <span class="dim-icon">${icon}</span>
+            <span><strong>#${idx + 1} [${item.p}] ${item.d}</strong></span>
+          </div>
+          <span><strong>${item.avg.toFixed(2)}%</strong></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${item.avg}%;background:${color};"></div></div>
+      </div>`;
+  }).join("");
+
+  // Filtered Table
+  const filtered = getFilteredIndicators();
+  document.getElementById("filtered-count").textContent = filtered.length;
+  document.getElementById("exec-indicator-tbody").innerHTML = filtered.map(item => {
+    const r = activeMap[item.id];
+    const sc = norm(r);
+    const badgeColor = r === 1 ? "band-Emerging" : r === 2 ? "band-Developing" : r === 3 ? "band-Established" : "band-Leading";
+    return `
+      <tr>
+        <td><strong>${item.id}</strong></td>
+        <td><strong>${item.p}</strong></td>
+        <td><div style="font-weight:600;">${item.d}</div><div style="font-size:11px;color:#64748b;">${item.t}</div></td>
+        <td>${item.s}</td>
+        <td>${item.m1}</td>
+        <td style="color:#64748b;">${item.m2}</td>
+        <td><strong>${r}/5</strong></td>
+        <td><span class="band-tag ${badgeColor}">${sc.toFixed(0)}%</span></td>
+      </tr>`;
+  }).join("");
+}
+
+function renderActionPlan() {
+  const gaps = INDICATORS.filter(x => x.er <= 2).sort((a, b) => a.er - b.er || a.id.localeCompare(b.id));
+  document.getElementById("action-plan-tbody").innerHTML = gaps.map(g => {
+    const act = ACTION_SOLUTIONS[g.id] || { prio: "P2 · High", owner: "USIM Sustainability Committee", sol: "Establish formal SOP, KPI tracking, and annual Senate audit." };
+    const badge = g.er === 1 ? "band-Emerging" : "band-Developing";
+    return `
+      <tr>
+        <td><span class="band-tag ${badge}">${act.prio}</span></td>
+        <td><strong>${g.id}</strong></td>
+        <td><strong>[${g.p}]</strong> ${g.t}</td>
+        <td>${g.s}</td>
+        <td><strong>${norm(g.er)}%</strong> (${g.er}/5)</td>
+        <td>${g.m1} <span style="color:#64748b;">(+ ${g.m2})</span></td>
+        <td><strong>${act.owner}:</strong> ${act.sol}</td>
+      </tr>`;
+  }).join("");
+}
+
+function applyPreset(type) {
+  INDICATORS.forEach(x => {
+    if (type === "reset") simRatings[x.id] = x.er;
+    else if (type === "critical") simRatings[x.id] = x.er === 1 ? 4 : x.er;
+    else if (type === "all2to3") simRatings[x.id] = x.er <= 2 ? 3 : x.er;
+  });
+  setDataMode("live");
+  renderSimulator();
+}
+
+function updateSimRating(id, val) {
+  simRatings[id] = Number(val);
+  setDataMode("live");
+  renderSimulator();
+}
+
+function renderSimulator() {
+  const base = computeMetrics(Object.fromEntries(INDICATORS.map(x => [x.id, x.er])));
+  const curr = computeMetrics(simRatings);
+  const diff = (a, b) => {
+    const d = a - b;
+    const cls = d > 0.005 ? "delta-pos" : d < -0.005 ? "delta-neg" : "";
+    return `<span class="${cls}">${a.toFixed(2)}% (${d >= 0 ? "+" : ""}${d.toFixed(2)})</span>`;
+  };
+  document.getElementById("sim-summary-banner").innerHTML = `
+    <div class="sim-metric"><strong>Simulated Integrated Index</strong>${diff(curr.Integrated, base.Integrated)}</div>
+    <div class="sim-metric"><strong>Simulated ESG Index</strong>${diff(curr.ESG, base.ESG)}</div>
+    <div class="sim-metric"><strong>Simulated Maqasid Index</strong>${diff(curr.MaqIndex, base.MaqIndex)}</div>
+    <div class="sim-metric"><strong>Maturity Band</strong><span>${getBand(curr.Integrated)}</span></div>
+  `;
+  document.getElementById("sim-tbody").innerHTML = INDICATORS.map(item => {
+    const r = simRatings[item.id];
+    return `
+      <tr>
+        <td><strong>${item.id}</strong></td>
+        <td>${item.p}</td>
+        <td>${item.t}</td>
+        <td>${item.s}</td>
+        <td>${item.m1}</td>
+        <td>
+          <select onchange="updateSimRating('${item.id}', this.value)" style="padding:4px 8px;border-radius:6px;">
+            ${[1,2,3,4,5].map(v => `<option value="${v}" ${v===r?"selected":""}>${v} — ${"No initiative","Initial/Ad hoc","Established","Monitored","Leading"][v-1]}</option>`).join("")}
+          </select>
+        </td>
+        <td><strong>${norm(r).toFixed(0)}%</strong></td>
+      </tr>`;
+  }).join("");
+}
+
+function renderFullReport() {
+  const m = computeMetrics(Object.fromEntries(INDICATORS.map(x => [x.id, x.er])));
+  document.getElementById("full-report-content").innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;padding-bottom:14px;margin-bottom:14px;border-bottom:2px solid #0b2239;">
+      <img src="${USIM_LOGO_SRC}" alt="USIM Logo" style="height:56px;width:auto;" />
+      <div>
+        <h4 style="font-size:16px;color:#0b2239;">UNIVERSITI SAINS ISLAM MALAYSIA (USIM)</h4>
+        <div style="font-size:12px;color:#556677;">Integrated ESG–Maqasid al-Shariah Performance &amp; Action Report</div>
+      </div>
+    </div>
+    <p style="margin-bottom:14px;line-height:1.6;">
+      <strong>Executive Synthesis:</strong> Universiti Sains Islam Malaysia (USIM) records an <strong>Integrated iESG–Maqasid Index of ${m.Integrated.toFixed(2)}% (Advanced)</strong>.
+      Maqasid al-Shariah alignment (<strong>${m.MaqIndex.toFixed(2)}%</strong>, led by <em>Hifz al-Mal</em> at <strong>${m.maq["Hifz al-Mal"].toFixed(2)}%</strong> and <em>Hifz al-Nafs</em> at <strong>${m.maq["Hifz al-Nafs"].toFixed(2)}%</strong>)
+      outpaces operational ESG performance (<strong>${m.ESG.toFixed(2)}%</strong>) by <strong>${(m.MaqIndex - m.ESG).toFixed(2)} percentage points</strong>.
+    </p>
+    <table style="margin-bottom:16px;">
+      <thead><tr><th>Dimension / Pillar</th><th>Score</th><th>Maturity Band</th><th>Rank</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Integrated iESG–Maqasid Index</strong></td><td><strong>${m.Integrated.toFixed(2)}%</strong></td><td>${getBand(m.Integrated)}</td><td>Composite (50:50)</td></tr>
+        <tr><td>Governance (G)</td><td>${m.G.toFixed(2)}%</td><td>${getBand(m.G)}</td><td>#1 ESG Pillar</td></tr>
+        <tr><td>Social (S)</td><td>${m.S.toFixed(2)}%</td><td>${getBand(m.S)}</td><td>#2 ESG Pillar</td></tr>
+        <tr><td>Environment (E)</td><td>${m.E.toFixed(2)}%</td><td>${getBand(m.E)}</td><td>#3 ESG Pillar</td></tr>
+        <tr><td>Hifz al-Mal (Wealth &amp; Stewardship)</td><td>${m.maq["Hifz al-Mal"].toFixed(2)}%</td><td>${getBand(m.maq["Hifz al-Mal"])}</td><td>#1 Maqasid</td></tr>
+        <tr><td>Hifz al-Nafs (Life &amp; Wellbeing)</td><td>${m.maq["Hifz al-Nafs"].toFixed(2)}%</td><td>${getBand(m.maq["Hifz al-Nafs"])}</td><td>#2 Maqasid</td></tr>
+        <tr><td>Hifz al-Nasl (Lineage &amp; Family)</td><td>${m.maq["Hifz al-Nasl"].toFixed(2)}%</td><td>${getBand(m.maq["Hifz al-Nasl"])}</td><td>#3 Maqasid</td></tr>
+        <tr><td>Hifz al-Aql (Intellect &amp; Knowledge)</td><td>${m.maq["Hifz al-Aql"].toFixed(2)}%</td><td>${getBand(m.maq["Hifz al-Aql"])}</td><td>#4 Maqasid</td></tr>
+        <tr><td>Hifz al-Din (Religion, Ethics &amp; Amanah)</td><td>${m.maq["Hifz al-Din"].toFixed(2)}%</td><td>${getBand(m.maq["Hifz al-Din"])}</td><td>#5 Maqasid</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:#64748b;">
+      Methodology Note: Derived strictly from <em>Rules</em>, <em>Indicators</em>, <em>Scoring</em>, and <em>Calculation</em> tabs of <code>Copyright iESG Maqasid Final_4.xlsx</code> (<em>Read Me</em> sheet excluded).
+    </p>
+  `;
+}
+
+function renderAll() {
+  renderExecutive();
+  renderActionPlan();
+  renderSimulator();
+  renderFullReport();
+}
+
+initDomainSlicer();
+renderAll();
+</script>
+</body>
+</html>
